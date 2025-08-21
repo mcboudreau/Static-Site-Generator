@@ -2,7 +2,7 @@ import os
 from markdown_to_blocks import markdown_to_html_node
 from extract_title import extract_title
 
-def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
+def generate_page(from_path, template_path, dest_path, basepath):
     print(f"Generating page from {from_path} to {dest_path} using {template_path}")
 
     with open(from_path, "r", encoding="utf-8") as f:
@@ -19,6 +19,7 @@ def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
 
     # Inject
     page_html = template.replace("{{ Title }}", title).replace("{{ Content }}", content_html)
+    page_html = page_html.replace('href="/', f'href="{basepath}').replace('src="/', f'src="{basepath}')
 
     # Ensure destination directory exists
     os.makedirs(os.path.dirname(dest_path) or ".", exist_ok=True)
@@ -28,7 +29,7 @@ def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
 
     print(f"✅ Wrote {dest_path}")
 
-def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path, basepath):
     content = os.path.abspath(dir_path_content)
     dst = os.path.abspath(dest_dir_path)
 
@@ -46,7 +47,7 @@ def generate_pages_recursive(dir_path_content, template_path, dest_dir_path):
 
                 os.makedirs(os.path.dirname(dst_path), exist_ok=True)
 
-                generate_page(path, template_path, dst_path)
+                generate_page(path, template_path, dst_path, basepath)
 
     _recurse(content)
 

@@ -1,10 +1,11 @@
 import os
+import sys
 import shutil
 from pathlib import Path
 from generate_page import generate_page, generate_pages_recursive
 
 static_path = "./static"
-public_path = "./public"
+public_path = "./docs"
 
 def copy_static_to_public(src_dir, dst_dir):
     src = Path(src_dir)
@@ -42,8 +43,10 @@ def copy_static_to_public(src_dir, dst_dir):
     print("✅ Static assets copied successfully.")
 
 def main():
+    basepath = sys.argv[1] if len(sys.argv) > 1 else "/"
+
     copy_static_to_public(static_path, public_path)
-    generate_pages_recursive("content", "template.html", "public")
+    generate_pages_recursive("content", "template.html", "docs", basepath)
 
 if __name__ == "__main__":
     main()
